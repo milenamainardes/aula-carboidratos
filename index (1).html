@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Carboidratos + IMC — 1º ano do Ensino Médio</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --purple-50: #EEEDFE; --purple-800: #3C3489; --purple-600: #534AB7;
+      --teal-50: #E1F5EE; --teal-600: #0F6E56; --teal-400: #1D9E75;
+      --amber-50: #FAEEDA; --amber-600: #854F0B; --amber-800: #633806;
+      --coral-50: #FAECE7; --coral-600: #993C1D;
+      --blue-50: #E6F1FB; --blue-800: #0C447C;
+      --green-50: #EAF3DE; --green-600: #27500A; --green-800: #173404;
+      --red-50: #FCEBEB; --red-600: #501313;
+    }
+    body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background: #F7F6F2; color: #1a1a18; min-height: 100vh; }
+    header { background: #fff; border-bottom: 0.5px solid #dddbd0; padding: 1rem 2rem; display: flex; align-items: center; gap: 12px; }
+    .logo { width: 36px; height: 36px; background: var(--purple-600); border-radius: 8px; display: flex; align-items: center; justify-content: center; }
+    .logo svg { fill: #fff; width: 20px; height: 20px; }
+    header h1 { font-size: 18px; font-weight: 500; }
+    header p { font-size: 13px; color: #888; margin-left: auto; }
+    .container { max-width: 780px; margin: 0 auto; padding: 2rem 1.5rem; }
+    .nav { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 1.5rem; }
+    .nav button { font-size: 13px; padding: 7px 16px; border-radius: 20px; border: 0.5px solid #ccc; background: #fff; color: #555; cursor: pointer; transition: all 0.15s; font-family: inherit; }
+    .nav button.active { background: var(--purple-800); color: #EEEDFE; border-color: var(--purple-800); font-weight: 500; }
+    .nav button:hover:not(.active) { background: #f0efe9; }
+    .section { display: none; }
+    .section.active { display: block; animation: fadeIn 0.2s; }
+    @keyframes fadeIn { from { opacity:0; transform:translateY(4px); } to { opacity:1; transform:translateY(0); } }
+    .card { background: #fff; border: 0.5px solid #dddbd0; border-radius: 12px; padding: 1.25rem; margin-bottom: 1rem; }
+    .badge { display: inline-block; font-size: 11px; font-weight: 500; padding: 3px 10px; border-radius: 20px; margin-bottom: 8px; }
+    .badge-purple { background: var(--purple-50); color: var(--purple-800); }
+    .badge-teal   { background: var(--teal-50);   color: var(--teal-600); }
+    .badge-amber  { background: var(--amber-50);  color: var(--amber-600); }
+    .badge-coral  { background: var(--coral-50);  color: var(--coral-600); }
+    .badge-blue   { background: var(--blue-50);   color: var(--blue-800); }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .grid3 { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; }
+    @media(max-width:600px) { .grid2,.grid3 { grid-template-columns: 1fr; } }
+    h3 { font-size: 15px; font-weight: 500; margin-bottom: 6px; }
+    p  { font-size: 14px; color: #555; line-height: 1.6; margin-bottom: 0.5rem; }
+    ul { padding-left: 1.2rem; font-size: 14px; color: #555; line-height: 1.8; }
+    .flow { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 1rem 0; }
+    .flow-box { background: #f5f4ef; border-radius: 8px; padding: 8px 14px; font-size: 13px; border: 0.5px solid #dddbd0; text-align: center; }
+    .quiz-opt { width: 100%; text-align: left; padding: 10px 14px; margin: 6px 0; border-radius: 8px; border: 0.5px solid #dddbd0; background: #f5f4ef; color: #1a1a18; font-size: 14px; cursor: pointer; transition: all 0.15s; font-family: inherit; }
+    .quiz-opt:hover { border-color: var(--purple-600); }
+    .quiz-opt.correct { background: var(--green-50); border-color: #639922; color: var(--green-600); }
+    .quiz-opt.wrong   { background: var(--red-50);   border-color: #A32D2D; color: var(--red-600); }
+    .quiz-opt:disabled { cursor: default; }
+    .feedback { font-size: 13px; margin-top: 8px; padding: 8px 12px; border-radius: 8px; display: none; }
+    .feedback.show { display: block; }
+    .feedback.ok  { background: var(--green-50); color: var(--green-600); }
+    .feedback.err { background: var(--red-50);   color: var(--red-600); }
+    .imc-row { display: flex; align-items: center; gap: 12px; margin-bottom: 1rem; }
+    .imc-row label { font-size: 14px; color: #555; min-width: 60px; }
+    .imc-row input[type=range] { flex: 1; accent-color: var(--purple-600); }
+    .imc-row .val { font-size: 15px; font-weight: 500; min-width: 56px; }
+    .imc-bar { display: flex; border-radius: 6px; overflow: hidden; height: 14px; margin: 12px 0 4px; }
+    .imc-bar-seg { flex: 1; }
+    .imc-marker-wrap { position: relative; height: 28px; }
+    .imc-marker { position: absolute; width: 2px; background: #1a1a18; height: 14px; top: 0; transition: left 0.3s; }
+    .imc-marker-lbl { position: absolute; font-size: 12px; font-weight: 500; transform: translateX(-50%); top: 16px; transition: left 0.3s; white-space: nowrap; }
+    .bar-labels { display: flex; justify-content: space-between; font-size: 11px; color: #888; }
+    .imc-result { border-radius: 10px; padding: 14px 16px; margin-top: 10px; transition: background 0.3s; }
+    .imc-num { font-size: 36px; font-weight: 500; }
+    .imc-cat { font-size: 14px; margin-top: 2px; font-weight: 500; }
+    .imc-tip { font-size: 13px; margin-top: 8px; line-height: 1.5; }
+    .score-bar { height: 8px; border-radius: 4px; background: #e8e6df; margin: 8px 0; overflow: hidden; }
+    .score-fill { height: 100%; border-radius: 4px; background: var(--teal-400); transition: width 0.4s; }
+    .action-btn { display: inline-block; margin-top: 8px; padding: 8px 16px; border-radius: 8px; border: 0.5px solid #ccc; background: #f5f4ef; color: #1a1a18; font-size: 13px; cursor: pointer; font-family: inherit; }
+    .action-btn:hover { background: #eceae3; }
+    .click-card { cursor: pointer; transition: border-color 0.15s; }
+    .click-card:hover { border-color: var(--purple-600); }
+    footer { text-align: center; font-size: 12px; color: #aaa; padding: 2rem 0 3rem; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 15v-4H7l5-8v4h4l-5 8z"/></svg>
+  </div>
+  <h1>Carboidratos + IMC</h1>
+  <p>1º ano do Ensino Médio</p>
+</header>
+
+<div class="container">
+
+  <div class="nav">
+    <button class="active" onclick="show('intro')">O que são?</button>
+    <button onclick="show('tipos')">Tipos</button>
+    <button onclick="show('funcoes')">Funções</button>
+    <button onclick="show('alimentos')">Alimentos</button>
+    <button onclick="show('imc')">Calc. IMC</button>
+    <button onclick="show('quiz')">Quiz</button>
+  </div>
+
+  <!-- O QUE SÃO -->
+  <div id="intro" class="section active">
+    <div class="card">
+      <span class="badge badge-purple">Conceito básico</span>
+      <h3>O que são carboidratos?</h3>
+      <p>Carboidratos (também chamados de <strong>glicídios</strong> ou sacarídeos) são biomoléculas formadas por carbono (C), hidrogênio (H) e oxigênio (O).</p>
+      <p>São a principal fonte de energia para o organismo humano, fornecendo <strong>4 kcal por grama</strong>.</p>
+    </div>
+    <div class="card">
+      <span class="badge badge-teal">Fórmula geral</span>
+      <h3>Composição química</h3>
+      <div class="flow">
+        <div class="flow-box">Carbono (C)</div>
+        <span style="color:#888;font-size:18px;">+</span>
+        <div class="flow-box">Hidrogênio (H)</div>
+        <span style="color:#888;font-size:18px;">+</span>
+        <div class="flow-box">Oxigênio (O)</div>
+        <span style="color:#888;font-size:18px;">=</span>
+        <div class="flow-box" style="background:var(--purple-50);border-color:var(--purple-600);color:var(--purple-800);font-weight:600;">Cₙ(H₂O)ₙ</div>
+      </div>
+      <p style="font-size:13px;">Exemplo clássico: glicose = C₆H₁₂O₆</p>
+    </div>
+    <div class="card">
+      <span class="badge badge-amber">Metabolismo</span>
+      <h3>Como o corpo usa os carboidratos?</h3>
+      <div class="flow">
+        <div class="flow-box">Ingestão</div>
+        <span style="color:#888;">→</span>
+        <div class="flow-box">Digestão</div>
+        <span style="color:#888;">→</span>
+        <div class="flow-box">Glicose no sangue</div>
+        <span style="color:#888;">→</span>
+        <div class="flow-box" style="background:var(--green-50);border-color:#639922;color:var(--green-600);">Energia (ATP)</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TIPOS -->
+  <div id="tipos" class="section">
+    <div class="card">
+      <span class="badge badge-purple">Classificação</span>
+      <h3>Tipos de carboidratos</h3>
+      <p>Os carboidratos se classificam pelo número de unidades de açúcar (monômeros) na molécula.</p>
+    </div>
+    <div class="grid3" style="margin-bottom:1rem;">
+      <div class="card"><span class="badge badge-teal">1 unidade</span><h3>Monossacarídeos</h3><p>Forma mais simples. Não precisam ser digeridos.</p><ul><li>Glicose</li><li>Frutose</li><li>Galactose</li></ul></div>
+      <div class="card"><span class="badge badge-amber">2 unidades</span><h3>Dissacarídeos</h3><p>União de dois monossacarídeos por ligação glicosídica.</p><ul><li>Sacarose</li><li>Lactose</li><li>Maltose</li></ul></div>
+      <div class="card"><span class="badge badge-coral">Muitas unidades</span><h3>Polissacarídeos</h3><p>Longas cadeias. Reserva energética e estrutural.</p><ul><li>Amido</li><li>Glicogênio</li><li>Celulose</li></ul></div>
+    </div>
+    <div class="card">
+      <h3>Simples vs. Complexos</h3>
+      <div class="grid2" style="margin-top:8px;">
+        <div style="padding:10px;background:var(--red-50);border-radius:8px;"><p style="color:#501313;font-weight:600;margin-bottom:4px;">Simples (rápidos)</p><p style="color:#793838;font-size:13px;">Absorção rápida, pico de glicose. Ex: açúcar, mel, refrigerante.</p></div>
+        <div style="padding:10px;background:var(--green-50);border-radius:8px;"><p style="color:var(--green-800);font-weight:600;margin-bottom:4px;">Complexos (lentos)</p><p style="color:var(--green-600);font-size:13px;">Absorção lenta, energia sustentada. Ex: arroz integral, aveia, feijão.</p></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FUNÇÕES -->
+  <div id="funcoes" class="section">
+    <div class="card"><span class="badge badge-purple">Funções biológicas</span><h3>Para que servem os carboidratos?</h3></div>
+    <div class="grid2" style="margin-bottom:1rem;">
+      <div class="card"><span class="badge badge-amber">Principal função</span><h3>Fonte de energia</h3><p>A glicose é o principal combustível das células. O cérebro consome ~120g de glicose por dia.</p><p><strong>1g = 4 kcal</strong></p></div>
+      <div class="card"><span class="badge badge-teal">Reserva</span><h3>Armazenamento</h3><p>Excesso de glicose é armazenado como glicogênio no fígado e músculos. Nas plantas, como amido.</p></div>
+      <div class="card"><span class="badge badge-coral">Estrutural</span><h3>Suporte estrutural</h3><p>A celulose forma a parede celular das plantas. A quitina forma o exoesqueleto de insetos e crustáceos.</p></div>
+      <div class="card"><span class="badge badge-purple">Outros</span><h3>Funções especiais</h3><p>Participam de glicoproteínas e compõem o DNA e RNA (ribose e desoxirribose).</p></div>
+    </div>
+  </div>
+
+  <!-- ALIMENTOS -->
+  <div id="alimentos" class="section">
+    <div class="card"><span class="badge badge-teal">Fontes alimentares</span><h3>Onde encontramos carboidratos?</h3><p>Clique em um grupo para saber mais.</p></div>
+    <div class="grid2" style="margin-bottom:1rem;">
+      <div class="card click-card" onclick="showFood('cereais')"><h3>🌾 Cereais e grãos</h3><p style="font-size:13px;">Arroz, trigo, milho, aveia...</p></div>
+      <div class="card click-card" onclick="showFood('tuberculos')"><h3>🥔 Tubérculos e raízes</h3><p style="font-size:13px;">Batata, mandioca, inhame...</p></div>
+      <div class="card click-card" onclick="showFood('frutas')"><h3>🍎 Frutas</h3><p style="font-size:13px;">Banana, manga, uva, maçã...</p></div>
+      <div class="card click-card" onclick="showFood('industrializados')"><h3>🍬 Açúcares e industrializados</h3><p style="font-size:13px;">Açúcar, mel, refrigerante...</p></div>
+    </div>
+    <div id="food-detail" class="card" style="display:none;border-color:var(--purple-600);">
+      <p id="food-text"></p>
+      <button class="action-btn" onclick="document.getElementById('food-detail').style.display='none'">Fechar</button>
+    </div>
+  </div>
+
+  <!-- IMC -->
+  <div id="imc" class="section">
+    <div class="card">
+      <span class="badge badge-blue">Calculadora</span>
+      <h3>Índice de Massa Corporal (IMC)</h3>
+      <p>O IMC avalia se o peso está adequado para a altura. Fórmula: <strong>IMC = peso (kg) ÷ altura² (m)</strong></p>
+    </div>
+    <div class="card">
+      <div class="imc-row">
+        <label>Peso</label>
+        <input type="range" id="peso" min="30" max="150" value="70" step="1" oninput="calcIMC()">
+        <span class="val" id="peso-val">70 kg</span>
+      </div>
+      <div class="imc-row">
+        <label>Altura</label>
+        <input type="range" id="altura" min="140" max="210" value="170" step="1" oninput="calcIMC()">
+        <span class="val" id="altura-val">1,70 m</span>
+      </div>
+      <div style="margin-top:1rem;">
+        <p style="font-size:12px;color:#888;margin-bottom:4px;">Escala de IMC</p>
+        <div class="imc-bar">
+          <div class="imc-bar-seg" style="background:#85B7EB;flex:2.5;"></div>
+          <div class="imc-bar-seg" style="background:#97C459;flex:2.5;"></div>
+          <div class="imc-bar-seg" style="background:#FAC775;flex:5;"></div>
+          <div class="imc-bar-seg" style="background:#EF9F27;flex:5;"></div>
+          <div class="imc-bar-seg" style="background:#E24B4A;flex:5;"></div>
+        </div>
+        <div class="bar-labels"><span>16</span><span>18,5</span><span>25</span><span>30</span><span>35</span><span>40+</span></div>
+        <div class="imc-marker-wrap">
+          <div class="imc-marker" id="imc-marker"></div>
+          <span class="imc-marker-lbl" id="imc-marker-lbl"></span>
+        </div>
+      </div>
+      <div class="imc-result" id="imc-result">
+        <div class="imc-num" id="imc-num">—</div>
+        <div class="imc-cat" id="imc-cat"></div>
+        <div class="imc-tip" id="imc-tip"></div>
+      </div>
+    </div>
+    <div class="card">
+      <span class="badge badge-teal">Conexão com o conteúdo</span>
+      <h3>IMC e carboidratos</h3>
+      <p>O consumo excessivo de carboidratos simples (açúcar, doces, refrigerantes) pode contribuir para o aumento de peso e elevar o IMC.</p>
+      <p>Carboidratos complexos (cereais integrais, leguminosas) fornecem energia gradual e ajudam no controle do peso.</p>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <div id="quiz" class="section">
+    <div class="card"><span class="badge badge-purple">Quiz</span><h3>Teste seus conhecimentos</h3><p>Responda as 5 perguntas abaixo.</p></div>
+    <div id="quiz-container"></div>
+    <div id="quiz-result" style="display:none;" class="card">
+      <h3 id="result-title"></h3>
+      <div class="score-bar"><div class="score-fill" id="score-fill"></div></div>
+      <p id="result-msg" style="margin-top:8px;"></p>
+      <button class="action-btn" onclick="resetQuiz()">Tentar novamente</button>
+    </div>
+  </div>
+
+</div>
+<footer>Ferramenta educativa — Biologia · 1º ano EM</footer>
+
+<script>
+const allSections = ['intro','tipos','funcoes','alimentos','imc','quiz'];
+function show(id) {
+  allSections.forEach(s => document.getElementById(s).classList.remove('active'));
+  document.querySelectorAll('.nav button').forEach((b,i) => b.classList.toggle('active', allSections[i] === id));
+  document.getElementById(id).classList.add('active');
+  if (id === 'imc') calcIMC();
+  if (id === 'quiz') renderQuiz();
+}
+const foodInfo = {
+  cereais: 'Os cereais são ricos em amido (polissacarídeo) e fibras. As versões integrais têm absorção mais lenta, mantendo a glicemia estável. São excelentes fontes de carboidratos complexos.',
+  tuberculos: 'Tubérculos como batata e mandioca são ricos em amido. A batata-doce tem índice glicêmico mais baixo e contém vitaminas importantes. A mandioca é base da tapioca e do polvilho.',
+  frutas: 'As frutas contêm frutose e fibras. Essa combinação faz o açúcar ser absorvido mais devagar do que em sucos ou refrigerantes. São fontes saudáveis de energia.',
+  industrializados: 'Açúcares simples têm absorção rápida e elevam rapidamente a glicose no sangue. O consumo excessivo está associado a diabetes tipo 2, obesidade e cáries.'
+};
+function showFood(k) {
+  document.getElementById('food-text').textContent = foodInfo[k];
+  document.getElementById('food-detail').style.display = 'block';
+}
+const cats = [
+  { max:18.5, label:'Abaixo do peso',    bg:'#E6F1FB', color:'#0C447C', tip:'O IMC está abaixo do ideal. Carboidratos complexos podem ajudar a ganhar peso de forma saudável.' },
+  { max:25,   label:'Peso normal',        bg:'#EAF3DE', color:'#27500A', tip:'Ótimo! Manter uma dieta equilibrada com carboidratos complexos ajuda a preservar esse resultado.' },
+  { max:30,   label:'Sobrepeso',          bg:'#FAEEDA', color:'#633806', tip:'Reduzir carboidratos simples e priorizar integrais pode ajudar a normalizar o peso.' },
+  { max:35,   label:'Obesidade grau I',   bg:'#FAECE7', color:'#712B13', tip:'Atenção ao consumo de açúcares e ultraprocessados. Consulte um profissional de saúde.' },
+  { max:40,   label:'Obesidade grau II',  bg:'#FCEBEB', color:'#501313', tip:'Busque orientação médica e nutricional. Alimentação e atividade física são fundamentais.' },
+  { max:999,  label:'Obesidade grau III', bg:'#FCEBEB', color:'#501313', tip:'Procure acompanhamento médico com urgência. Mudanças na alimentação são essenciais.' }
+];
+function calcIMC() {
+  const peso = parseInt(document.getElementById('peso').value);
+  const altCm = parseInt(document.getElementById('altura').value);
+  const alt = altCm / 100;
+  document.getElementById('peso-val').textContent = peso + ' kg';
+  document.getElementById('altura-val').textContent = alt.toFixed(2).replace('.',',') + ' m';
+  const imc = peso / (alt * alt);
+  const imcStr = imc.toFixed(1);
+  const cat = cats.find(c => imc < c.max);
+  const res = document.getElementById('imc-result');
+  res.style.background = cat.bg;
+  document.getElementById('imc-num').style.color = cat.color;
+  document.getElementById('imc-num').textContent = imcStr;
+  document.getElementById('imc-cat').style.color = cat.color;
+  document.getElementById('imc-cat').textContent = cat.label;
+  document.getElementById('imc-tip').style.color = cat.color;
+  document.getElementById('imc-tip').textContent = cat.tip;
+  const pct = Math.min(100, Math.max(0, (imc - 16) / (40 - 16) * 100));
+  document.getElementById('imc-marker').style.left = pct + '%';
+  document.getElementById('imc-marker-lbl').style.left = pct + '%';
+  document.getElementById('imc-marker-lbl').textContent = imcStr;
+}
+const questions = [
+  { q:'O que são carboidratos?', opts:['Vitaminas','Macronutrientes','Minerais','Hormônios'], correct:1, exp:'Os carboidratos são macronutrientes — a principal fonte de energia do organismo.' },
+  { q:'Qual é uma fonte natural de carboidrato?', opts:['Refrigerante','Bolo','Fruta','Doce industrializado'], correct:2, exp:'As frutas são fontes naturais de carboidratos, ricas em frutose e fibras.' },
+  { q:'Carboidratos simples são absorvidos:', opts:['Lentamente','Rapidamente','Nunca','Apenas à noite'], correct:1, exp:'Carboidratos simples têm absorção rápida, provocando pico de glicose no sangue.' },
+  { q:'Qual é um exemplo de carboidrato complexo?', opts:['Açúcar','Refrigerante','Arroz integral','Bala'], correct:2, exp:'O arroz integral é um carboidrato complexo, com absorção lenta e energia sustentada.' },
+  { q:'O IMC serve para:', opts:['Medir inteligência','Avaliar peso em relação à altura','Medir força','Calcular glicose'], correct:1, exp:'O IMC (Índice de Massa Corporal) avalia se o peso está adequado para a altura da pessoa.' }
+];
+let answered = [];
+function renderQuiz() {
+  if (answered.length === questions.length) return;
+  const c = document.getElementById('quiz-container');
+  c.innerHTML = '';
+  answered = new Array(questions.length).fill(null);
+  questions.forEach((q, qi) => {
+    const d = document.createElement('div');
+    d.className = 'card';
+    d.innerHTML = `<p style="font-weight:500;margin-bottom:10px;">${qi+1}. ${q.q}</p>` +
+      q.opts.map((o,oi) => `<button class="quiz-opt" id="opt-${qi}-${oi}" onclick="answer(${qi},${oi})">${o}</button>`).join('') +
+      `<div class="feedback" id="fb-${qi}"></div>`;
+    c.appendChild(d);
+  });
+}
+function answer(qi, oi) {
+  if (answered[qi] !== null) return;
+  answered[qi] = oi;
+  const correct = questions[qi].correct;
+  questions[qi].opts.forEach((_,i) => {
+    const btn = document.getElementById(`opt-${qi}-${i}`);
+    btn.disabled = true;
+    if (i === correct) btn.classList.add('correct');
+    else if (i === oi) btn.classList.add('wrong');
+  });
+  const fb = document.getElementById(`fb-${qi}`);
+  fb.textContent = (oi === correct ? '✓ Correto! ' : '✗ Errado. ') + questions[qi].exp;
+  fb.className = 'feedback show ' + (oi === correct ? 'ok' : 'err');
+  if (answered.every(a => a !== null)) setTimeout(showResult, 800);
+}
+function showResult() {
+  const score = answered.filter((a,i) => a === questions[i].correct).length;
+  const pct = Math.round(score / questions.length * 100);
+  document.getElementById('quiz-result').style.display = 'block';
+  document.getElementById('result-title').textContent = `Você acertou ${score} de ${questions.length} (${pct}%)`;
+  document.getElementById('score-fill').style.width = pct + '%';
+  document.getElementById('result-msg').textContent = pct < 50 ? 'Continue estudando! Revise o conteúdo.' : pct < 80 ? 'Bom! Revise os tópicos que errou.' : 'Excelente! Você domina o conteúdo!';
+  document.getElementById('quiz-result').scrollIntoView({behavior:'smooth'});
+}
+function resetQuiz() {
+  answered = [];
+  document.getElementById('quiz-result').style.display = 'none';
+  renderQuiz();
+}
+calcIMC();
+</script>
+</body>
+</html>
